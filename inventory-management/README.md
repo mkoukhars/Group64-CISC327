@@ -65,3 +65,63 @@ app working without a REST client, and calls the same in-memory store.
 ```bash
 pytest
 ```
+
+## Docker
+
+### Prerequisites
+
+- Docker Desktop installed and running.
+- Python 3.10 or later (for running the E2E tests locally).
+- Playwright and Chromium installed (for running the E2E tests).
+
+### Build the Docker Image
+
+From the project root directory, run:
+
+```bash
+docker build -t cisc327-a4 .
+```
+
+### Run the Application
+
+Start the container with:
+
+```bash
+docker run --rm -p 5000:5000 cisc327-a4
+```
+
+The application will be available at:
+
+`http://localhost:5000`
+
+The web UI pages are available at:
+
+- Home: `http://localhost:5000/`
+- Products: `http://localhost:5000/ui/products`
+- Suppliers: `http://localhost:5000/ui/suppliers`
+- Transactions: `http://localhost:5000/ui/transactions`
+
+### Stop the Container
+
+Press `Ctrl+C` in the terminal running the container. The `--rm` option automatically removes the container after it stops.
+
+### Run End-to-End Tests
+
+Keep the Docker container running. Open a second terminal, activate the Python virtual environment, and run:
+
+```bash
+python -m pytest tests/e2e -v --headed
+```
+
+The tests access the application through `http://127.0.0.1:5000`, which is mapped to the running Docker container.
+
+To install the E2E testing dependencies if needed:
+
+```bash
+pip install pytest-playwright
+python -m playwright install chromium
+```
+
+### Data Persistence
+
+The application stores data in memory and does not use a database or persistent storage. All application data is reset when the application restarts or the Docker container stops. No Docker volumes are required.
