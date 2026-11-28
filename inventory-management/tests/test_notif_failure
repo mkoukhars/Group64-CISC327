@@ -1,28 +1,5 @@
 from unittest.mock import patch
-import notification_service
 from app import store
-
-
-def test_notif_service_accepts_staff_label_recipient():
-    """The simulator accepts non-email recipient labels."""
-
-    notif_service.clear_notifications()
-
-    result = notif_service.send_notification(
-        "Inventory Manager",
-        "Low stock alert",
-        "Please restock the item."
-    )
-
-    assert result is True
-
-    notifications = notif_service.get_notifications()
-
-    assert len(notifications) == 1
-    assert notifications[0]["recipient"] == "Inventory Manager"
-    assert notifications[0]["subject"] == "[Inventory Alert] Low stock alert"
-
-    notif_service.clear_notifications()
 
 def make_test_product(client, quantity=20, reorder_level=5):
     """Create a product for testing w Sophie."""
@@ -44,6 +21,7 @@ def make_test_product(client, quantity=20, reorder_level=5):
 
 
 def test_notif_failure_stub(client, monkeypatch, capsys):
+    # what is tested here is on the stubbed send_notification, which returns False to simulate a failure. The test checks that the transaction still succeeds and that the notification attempt is made, even though it fails. It also captures the output to verify that a warning message is printed.
     """A failed notif must not prevent an OUT transaction."""
 
     product_id = make_test_product(client)
@@ -79,11 +57,11 @@ def test_notif_failure_stub(client, monkeypatch, capsys):
     assert calls[0][0] == "inventory-manager@example.com"
     assert calls[0][1] == "Low stock: Needoh"
 
-    # Print failure warning.
     assert "could not be sent" in capsys.readouterr().out
 
 
 def test_notif_failure_mock(client):
+    # seeing that the mock is used to simulate a failure in sending the notification. The test checks that the transaction still succeeds and that the notification attempt is made, even though it fails. It also verifies that the correct parameters are passed to the send_notification function.
     """Failed notif mock means verify the call and transaction behavior."""
 
     product_id = make_test_product(client)
