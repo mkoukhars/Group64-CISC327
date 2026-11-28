@@ -65,3 +65,45 @@ app working without a REST client, and calls the same in-memory store.
 ```bash
 pytest
 ```
+## Prerequisites
+
+- Python 3.12
+- Docker Desktop (macOS/Windows) or Docker Engine (Linux)
+- For E2E tests: `pip install pytest-playwright` and `python3 -m playwright install chromium`
+
+## Run with Docker
+
+Build the image (run from the folder containing the `Dockerfile`):
+
+```
+docker build -t cisc327-a4 .
+```
+
+Run the container (exposes port **5000**):
+
+```
+docker run --rm -p 5000:5000 cisc327-a4
+```
+
+Open http://localhost:5000/ui/products in a browser.
+
+Stop the container with Ctrl+C in its terminal, or from another terminal:
+
+```
+docker ps
+docker stop <container id>
+```
+
+> **Note:** the app stores data in memory. All products, suppliers and
+> transactions are lost when the container stops.
+
+## Run the end-to-end tests
+
+1. Start the app in one terminal, either locally (`python3 run.py`) or in Docker (command above). Only one can use port 5000 at a time.
+2. In a second terminal, from the project root:
+
+```
+python3 -m pytest tests/e2e -v --headed
+```
+
+The same tests run against the local server and the container, because both listen on `http://localhost:5000`.
